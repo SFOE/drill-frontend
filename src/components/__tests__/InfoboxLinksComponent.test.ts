@@ -47,14 +47,32 @@ describe('InfoboxLinksComponent', () => {
     expect(wrapper.find('.link-list').exists()).toBe(false)
   })
 
-  it('shows only cantonal energy service link for harmonized_value=98', () => {
+  it('shows cantonal energy service, geoportal and heating links for harmonized_value=98', () => {
     const wrapper = mountComponent({
       harmonizedValue: 98,
       wmsConfig: mockWmsConfig,
+      sourceValues: 'geoservice unavailable',
+    })
+    const links = wrapper.findAll('a')
+    expect(links.map((l) => l.attributes('href'))).toEqual([
+      'https://energy.example.com',
+      'https://geoportal.example.com',
+      'https://www.energieschweiz.ch/modernisieren/heizungsersatz/',
+    ])
+    // Technical placeholder from the backend must not be shown as cantonal data
+    expect(wrapper.find('.source-values').exists()).toBe(false)
+  })
+
+  it('hides cantonal links whose URL is not configured', () => {
+    const wrapper = mountComponent({
+      harmonizedValue: 98,
+      wmsConfig: { ...mockWmsConfig, thematic_geoportal_url: '', cantonal_energy_service_url: '' },
     })
     const links = wrapper.findAll('a')
     expect(links).toHaveLength(1)
-    expect(links[0].attributes('href')).toBe('https://energy.example.com')
+    expect(links[0].attributes('href')).toBe(
+      'https://www.energieschweiz.ch/modernisieren/heizungsersatz/',
+    )
   })
 
   it('shows all three links for harmonized_value != 98', () => {

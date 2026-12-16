@@ -6,7 +6,11 @@ import axios from 'axios'
  */
 export const backendHttp = axios.create({
   baseURL: import.meta.env.VITE_BACKEND_URL,
-  timeout: 15000,
+  // Must exceed the backend's worst case (geo.admin.ch lookup + cantonal
+  // geoservice call). If the frontend gives up first, a cantonal geoservice
+  // failure (98, with cantonal links) is shown as an application error (99).
+  // Kept below the ~30 s API Gateway integration limit.
+  timeout: 29000,
 })
 
 /**
